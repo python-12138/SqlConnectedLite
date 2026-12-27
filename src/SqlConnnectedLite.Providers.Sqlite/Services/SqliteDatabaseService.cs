@@ -51,6 +51,12 @@ public sealed class SqliteDatabaseService : IDatabaseService
         return tables;
     }
 
+    public Task<IReadOnlyList<string>> GetDatabasesAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>());
+
+    public Task SelectDatabaseAsync(string database, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("SQLite 数据库由连接的文件路径决定，请新建连接以打开其他数据库文件。");
+
     public async Task<QueryResult> ExecuteSqlAsync(string sql, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(sql))

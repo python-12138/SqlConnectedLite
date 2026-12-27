@@ -12,7 +12,9 @@ namespace SqlConnnectedLite
     {
         private static readonly Regex TableContextPattern = new("""\b(?:FROM|JOIN|UPDATE|INTO)\s+(?<identifier>[\w.$\[\]`"]*)$""", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private readonly MainViewModel _viewModel;
+        private DatabaseKind? _recentDatabaseKind;
         private bool _isApplyingTableSuggestion;
+        private bool _isSynchronizingSavedTree;
 
         public MainWindow()
         {
@@ -21,38 +23,142 @@ namespace SqlConnnectedLite
             DataContext = _viewModel;
         }
 
-        private void PasswordInput_OnPasswordChanged(object sender, RoutedEventArgs e)
-        {
-            _viewModel.Password = PasswordInput.Password;
-        }
-
         private void NewConnection_OnClick(object sender, RoutedEventArgs e)
         {
-            PasswordInput.Clear();
-        }
-
-        private void BrowseDatabase_OnClick(object sender, RoutedEventArgs e)
-        {
-            var dialog = new OpenFileDialog
+            if (_viewModel.IsBusy)
             {
-                Title = "选择或创建 SQLite 数据库文件",
-                Filter = "SQLite 数据库 (*.db;*.sqlite;*.sqlite3)|*.db;*.sqlite;*.sqlite3|所有文件 (*.*)|*.*",
-                CheckFileExists = false,
-                FileName = string.IsNullOrWhiteSpace(_viewModel.Database) ? "database.db" : _viewModel.Database
+                return;
+            }
+
+            var dialog = new ConnectionTypeDialog(_viewModel.DatabaseOptions, _viewModel.SelectedDatabaseKind, _recentDatabaseKind)
+            {
+                Owner = this
             };
-
-            if (dialog.ShowDialog(this) == true)
+            if (dialog.ShowDialog() != true || dialog.SelectedKind is not DatabaseKind selectedKind)
             {
-                _viewModel.Database = dialog.FileName;
+                return;
+            }
+
+            _viewModel.SelectedDatabaseKind = selectedKind;
+            _viewModel.CreateNewConnection();
+            _recentDatabaseKind = selectedKind;
+            ShowConnectionSettingsDialog();
+        }
+
+        private void OpenConnectionSettings_OnClick(object sender, RoutedEventArgs e)
+        {
+            if (!_viewModel.IsBusy)
+            {
+                ShowConnectionSettingsDialog();
             }
         }
 
-        private void ObjectTree_OnSelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+        private void ShowConnectionSettingsDialog()
         {
-            if (e.NewValue is DatabaseTable table)
+            var dialog = new ConnectionSettingsDialog(_viewModel) { Owner = this };
+            dialog.ShowDialog();
+            SynchronizeSavedConnectionTree();
+        }
+
+        private void SynchronizeSavedConnectionTree()
+        {
+            SavedConnectionsTree.UpdateLayout();
+            _isSynchronizingSavedTree = true;
+            if (SavedConnectionsTree.SelectedItem is SavedConnection currentConnection
+                && SavedConnectionsTree.ItemContainerGenerator.ContainerFromItem(currentConnection) is TreeViewItem currentItem)
             {
-                _viewModel.SelectedTable = table;
+                currentItem.IsSelected = false;
             }
+
+            if (_viewModel.SelectedSavedConnection is SavedConnection selectedConnection
+                && SavedConnectionsTree.ItemContainerGenerator.ContainerFromItem(selectedConnection) is TreeViewItem selectedItem)
+            {
+                selectedItem.IsSelected = true;
+                selectedItem.IsExpanded = selectedConnection.Databases.Count > 0;
+            }
+
+            _isSynchronizingSavedTree = false;
+        }
+
+        private async void SavedConnectionsTree_OnSelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+        {
+            if (_isSynchronizingSavedTree)
+            {
+                return;
+            }
+
+            if (e.NewValue is SavedConnection connection)
+            {
+                _viewModel.SelectedSavedConnection = connection;
+            }
+            else if (e.NewValue is string database)
+            {
+                await _viewModel.SelectDatabaseAsync(database);
+            }
+        }
+
+        private async void SavedConnectionsTree_OnMouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (_viewModel.IsBusy || SavedConnectionsTree.SelectedItem is not SavedConnection connection)
+            {
+                return;
+            }
+
+            if (!ReferenceEquals(_viewModel.SelectedSavedConnection, connection))
+            {
+                _viewModel.SelectedSavedConnection = connection;
+            }
+
+            if (_viewModel.IsConnected)
+            {
+                ExpandConnection(connection);
+                return;
+            }
+
+            if (connection.Kind == DatabaseKind.Sqlite)
+            {
+                await _viewModel.ConnectAsync();
+                return;
+            }
+
+            _viewModel.Database = string.Empty;
+            _viewModel.SelectedServerDatabase = null;
+            if (connection.Kind == DatabaseKind.SqlServer && connection.UseWindowsAuthentication)
+            {
+                await _viewModel.ConnectAsync();
+                ExpandConnection(connection);
+                return;
+            }
+
+            ShowConnectionSettingsDialog();
+        }
+
+        private void ExpandConnection(SavedConnection connection)
+        {
+            SavedConnectionsTree.UpdateLayout();
+            if (SavedConnectionsTree.ItemContainerGenerator.ContainerFromItem(connection) is TreeViewItem item)
+            {
+                item.IsExpanded = connection.Databases.Count > 0;
+            }
+        }
+
+        private void ShowQueryTab_OnClick(object sender, RoutedEventArgs e) => WorkspaceTabs.SelectedIndex = 1;
+
+        private void ShowObjectsTab_OnClick(object sender, RoutedEventArgs e) => WorkspaceTabs.SelectedIndex = 0;
+
+        private void TablesGrid_OnMouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (_viewModel.SelectedTable is not null)
+            {
+                _viewModel.PreviewTableCommand.Execute(null);
+                ShowQueryTab_OnClick(sender, e);
+            }
+        }
+
+        private void About_OnClick(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show(this, "SQL Connected Lite\nSQLite、SQL Server 和 MySQL 数据库客户端。", "关于",
+                MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private async void ExportExecutionPlan_OnClick(object sender, RoutedEventArgs e)

@@ -1,0 +1,82 @@
+<Window x:Class="SqlConnnectedLite.ConnectionSettingsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="连接设置" Width="480" Height="650" MinWidth="420" MinHeight="560"
+        WindowStyle="None" ResizeMode="CanResize" ShowInTaskbar="False"
+        Background="{StaticResource WindowBackgroundBrush}" WindowStartupLocation="CenterOwner">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="40" ResizeBorderThickness="5" GlassFrameThickness="0"
+                            CornerRadius="0" UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource HeaderBackgroundBrush}">
+            <DockPanel Margin="14,0,8,0" LastChildFill="False" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                <TextBlock Text="连接设置" Foreground="{StaticResource OnColorBrush}" FontSize="14" FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+                <Button Content="×" Click="CloseButton_OnClick" DockPanel.Dock="Right" Padding="10,3" Margin="0"
+                        Background="Transparent" BorderBrush="Transparent" Foreground="{StaticResource OnColorBrush}"
+                        FontSize="18" ToolTip="关闭" />
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Background="{StaticResource SurfaceBrush}">
+            <StackPanel Margin="22,16,22,10">
+                <Label Content="数据库类型" />
+                <ComboBox ItemsSource="{Binding DatabaseOptions}" SelectedValuePath="Kind"
+                          SelectedValue="{Binding SelectedDatabaseKind}" DisplayMemberPath="DisplayName" />
+
+                <StackPanel Visibility="{Binding IsSqlite, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Label Content="数据库文件" />
+                    <DockPanel Margin="0,3,0,8" LastChildFill="True">
+                        <Button Content="浏览..." DockPanel.Dock="Right" Click="BrowseDatabase_OnClick" Margin="6,0,0,0" Padding="9,5" />
+                        <TextBox Text="{Binding Database, UpdateSourceTrigger=PropertyChanged}" Margin="0" />
+                    </DockPanel>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding IsNetworkDatabase, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Label Content="{Binding ServerLabel}" />
+                    <TextBox Text="{Binding Server, UpdateSourceTrigger=PropertyChanged}" />
+                    <Label Content="端口" />
+                    <TextBox Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" />
+                    <Label Content="初始数据库（可选）" />
+                    <ComboBox x:Name="DatabaseSelector" ItemsSource="{Binding AvailableDatabases}"
+                              SelectedItem="{Binding SelectedServerDatabase}"
+                              Text="{Binding Database, UpdateSourceTrigger=PropertyChanged}"
+                              SelectionChanged="DatabaseSelector_OnSelectionChanged" IsEditable="True" />
+                    <CheckBox Content="使用 Windows 身份验证" IsChecked="{Binding UseWindowsAuthentication}"
+                              Visibility="{Binding IsSqlServer, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,0,0,8" />
+                    <StackPanel IsEnabled="{Binding UseSqlAuthentication}">
+                        <Label Content="用户名" />
+                        <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
+                        <Label Content="密码" />
+                        <PasswordBox x:Name="PasswordInput" PasswordChanged="PasswordInput_OnPasswordChanged"
+                                     Margin="0,3,0,8" Padding="8,6" />
+                    </StackPanel>
+                    <CheckBox Content="信任服务器证书" IsChecked="{Binding TrustServerCertificate}"
+                              Visibility="{Binding IsSqlServer, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,0,0,8" />
+                </StackPanel>
+                <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource MutedTextBrush}"
+                           TextWrapping="Wrap" Margin="0,6,0,8" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" Background="{StaticResource FooterBackgroundBrush}" BorderBrush="{StaticResource SurfaceBorderBrush}"
+                BorderThickness="0,1,0,0" Padding="12,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="测试连接" Command="{Binding TestConnectionCommand}" Padding="10,6" />
+                <Button Content="保存" Command="{Binding SaveConnectionCommand}" Padding="10,6" />
+                <Button Content="删除" Command="{Binding DeleteSavedConnectionCommand}" Padding="10,6" />
+                <Button Content="连接" Click="Connect_OnClick" Background="{StaticResource PrimaryActionBrush}"
+                        Foreground="{StaticResource OnColorBrush}" BorderBrush="{StaticResource PrimaryActionBrush}" Padding="12,6" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

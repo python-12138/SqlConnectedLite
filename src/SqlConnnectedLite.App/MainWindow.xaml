@@ -2,147 +2,274 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:models="clr-namespace:SqlConnnectedLite.Models;assembly=SqlConnnectedLite.Core"
         Title="SQL Connected Lite" Height="760" Width="1200" WindowState="Normal"
-        MinHeight="700" MinWidth="1120" WindowStyle="None" ResizeMode="CanResize" ShowInTaskbar="True"
+        MinHeight="640" MinWidth="900" WindowStyle="None" ResizeMode="CanResize" ShowInTaskbar="True"
         Icon="{DynamicResource AppIcon}" StateChanged="Window_OnStateChanged"
         Background="{StaticResource WindowBackgroundBrush}" WindowStartupLocation="CenterScreen">
     <shell:WindowChrome.WindowChrome>
-        <shell:WindowChrome CaptionHeight="52" ResizeBorderThickness="6" GlassFrameThickness="0"
+        <shell:WindowChrome CaptionHeight="28" ResizeBorderThickness="6" GlassFrameThickness="0"
                             CornerRadius="0" UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
 
+    <Window.Resources>
+        <SolidColorBrush x:Key="NavToolbarBrush" Color="#F5F6F7" />
+        <SolidColorBrush x:Key="NavToolbarHoverBrush" Color="#E8ECF1" />
+        <SolidColorBrush x:Key="TreeSelectedBrush" Color="#D6E9FF" />
+        <Style x:Key="ToolbarItemStyle" TargetType="Button">
+            <Setter Property="Width" Value="62" />
+            <Setter Property="Height" Value="60" />
+            <Setter Property="Padding" Value="2" />
+            <Setter Property="Margin" Value="2,3" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource NavToolbarHoverBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="WorkspaceToolbarButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="9,4" />
+            <Setter Property="Margin" Value="0,0,4,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+                    <Setter Property="Background" Value="{StaticResource NavToolbarHoverBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="TreeViewItem">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="2,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource NavToolbarHoverBrush}" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource TreeSelectedBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="52" />
-            <RowDefinition Height="*" />
             <RowDefinition Height="28" />
+            <RowDefinition Height="24" />
+            <RowDefinition Height="68" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="24" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="{StaticResource HeaderBackgroundBrush}">
-            <DockPanel LastChildFill="False" Margin="16,0">
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="#E5E5E5" BorderThickness="0,0,0,1">
+            <DockPanel LastChildFill="False" Margin="8,0,4,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
-                    <Border Width="28" Height="28" CornerRadius="5" Background="{StaticResource AccentBrush}" Margin="0,0,10,0">
-                        <TextBlock Text="DB" Foreground="{StaticResource OnColorBrush}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Border Width="17" Height="17" CornerRadius="9" Background="#F5A623" Margin="0,0,6,0">
+                        <TextBlock Text="DB" Foreground="White" FontWeight="Bold" FontSize="7" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <TextBlock Text="SQL Connected Lite" Foreground="{StaticResource OnColorBrush}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Text="SQL Connected Lite" Foreground="{StaticResource PrimaryTextBrush}" FontSize="12" VerticalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Right"
                             shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                    <TextBlock Text="{Binding ConnectionStatus}" Foreground="{StaticResource HeaderTextBrush}" VerticalAlignment="Center" Margin="0,0,14,0" />
-                    <Button Content="测试连接" Command="{Binding TestConnectionCommand}" />
-                    <Button Content="连接" Command="{Binding ConnectCommand}" Background="{StaticResource AccentBrush}" Foreground="{StaticResource OnColorBrush}" BorderBrush="{StaticResource AccentBrush}" />
-                    <Button Content="断开" Command="{Binding DisconnectCommand}" />
-                    <Button Click="MinimizeWindow_OnClick" Background="Transparent" BorderBrush="Transparent" Foreground="{StaticResource OnColorBrush}" Padding="10,7" Margin="0,0,2,0" ToolTip="最小化">
+                    <TextBlock Text="{Binding ConnectionStatus}" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Button Click="MinimizeWindow_OnClick" Background="Transparent" BorderBrush="Transparent" Foreground="{StaticResource PrimaryTextBrush}" Padding="8,2" Margin="0" ToolTip="最小化">
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE921;" />
                     </Button>
-                    <Button x:Name="MaximizeWindowButton" Click="MaximizeRestoreWindow_OnClick" Background="Transparent" BorderBrush="Transparent" Foreground="{StaticResource OnColorBrush}" Padding="10,7" Margin="0,0,2,0" ToolTip="最大化">
+                    <Button x:Name="MaximizeWindowButton" Click="MaximizeRestoreWindow_OnClick" Background="Transparent" BorderBrush="Transparent" Foreground="{StaticResource PrimaryTextBrush}" Padding="8,2" Margin="0" ToolTip="最大化">
                         <TextBlock x:Name="MaximizeWindowGlyph" FontFamily="Segoe MDL2 Assets" Text="&#xE922;" />
                     </Button>
-                    <Button Click="CloseWindow_OnClick" Background="Transparent" BorderBrush="Transparent" Foreground="{StaticResource OnColorBrush}" Padding="10,7" Margin="0" ToolTip="关闭">
+                    <Button Click="CloseWindow_OnClick" Background="Transparent" BorderBrush="Transparent" Foreground="{StaticResource PrimaryTextBrush}" Padding="8,2" Margin="0" ToolTip="关闭">
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8BB;" />
                     </Button>
                 </StackPanel>
             </DockPanel>
         </Border>
 
-        <Grid Grid.Row="1" Margin="10">
+        <Menu Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="#E5E5E5" BorderThickness="0,0,0,1" Padding="4,0">
+            <MenuItem Header="文件">
+                <MenuItem Header="新建连接..." Click="NewConnection_OnClick" />
+                <MenuItem Header="连接设置..." Click="OpenConnectionSettings_OnClick" />
+                <Separator />
+                <MenuItem Header="退出" Click="CloseWindow_OnClick" />
+            </MenuItem>
+            <MenuItem Header="编辑" />
+            <MenuItem Header="查看">
+                <MenuItem Header="对象" Click="ShowObjectsTab_OnClick" />
+                <MenuItem Header="查询" Click="ShowQueryTab_OnClick" />
+            </MenuItem>
+            <MenuItem Header="收藏夹" />
+            <MenuItem Header="工具">
+                <MenuItem Header="刷新对象" Command="{Binding RefreshTablesCommand}" />
+                <MenuItem Header="导出执行计划..." Click="ExportExecutionPlan_OnClick" />
+            </MenuItem>
+            <MenuItem Header="窗口" />
+            <MenuItem Header="帮助">
+                <MenuItem Header="关于 SQL Connected Lite" Click="About_OnClick" />
+            </MenuItem>
+        </Menu>
+
+        <Border Grid.Row="2" Background="{StaticResource NavToolbarBrush}" BorderBrush="#D9D9D9" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Margin="6,2">
+                <Button Style="{StaticResource ToolbarItemStyle}" Click="OpenConnectionSettings_OnClick" ToolTip="打开连接设置">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="DB" Foreground="{StaticResource PrimaryActionBrush}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" />
+                        <TextBlock Text="连接" FontSize="11" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolbarItemStyle}" Command="{Binding DisconnectCommand}" ToolTip="断开当前连接">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="×" Foreground="#D9534F" FontSize="23" FontWeight="Bold" HorizontalAlignment="Center" />
+                        <TextBlock Text="断开" FontSize="11" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolbarItemStyle}" Click="NewConnection_OnClick" ToolTip="新建数据库连接">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="+" Foreground="{StaticResource AccentBrush}" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" />
+                        <TextBlock Text="新建连接" FontSize="11" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolbarItemStyle}" Click="ShowQueryTab_OnClick" ToolTip="打开查询工作区">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="SQL" Foreground="{StaticResource PrimaryActionBrush}" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" />
+                        <TextBlock Text="查询" FontSize="11" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolbarItemStyle}" Click="ShowObjectsTab_OnClick" Background="{StaticResource TreeSelectedBrush}" ToolTip="显示数据库对象">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="TBL" Foreground="{StaticResource PrimaryActionBrush}" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" />
+                        <TextBlock Text="表" FontSize="11" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolbarItemStyle}" Command="{Binding RefreshTablesCommand}" ToolTip="刷新表列表">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="↻" Foreground="{StaticResource SecondaryTextBrush}" FontSize="20" HorizontalAlignment="Center" />
+                        <TextBlock Text="刷新" FontSize="11" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="320" MinWidth="280" />
-                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="245" MinWidth="200" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="4">
+            <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="#D9D9D9" BorderThickness="0,0,1,0">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="28" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <StackPanel Grid.Row="0" Margin="14,12,14,4">
-                        <DockPanel Margin="0,0,0,8">
-                            <TextBlock Text="连接管理器" FontWeight="SemiBold" FontSize="15" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
-                            <Button Content="新建连接" Command="{Binding NewConnectionCommand}" Click="NewConnection_OnClick" DockPanel.Dock="Right" Padding="8,4" Margin="0" />
+                    <Border Grid.Row="0" Background="{StaticResource TreeSelectedBrush}">
+                        <DockPanel Margin="8,0,5,0" LastChildFill="False">
+                            <TextBlock Text="DB" Foreground="{StaticResource PrimaryActionBrush}" FontSize="10" FontWeight="Bold"
+                                       VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="我的连接" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                            <Button Content="删除" Command="{Binding DeleteSavedConnectionCommand}" DockPanel.Dock="Right"
+                                    Padding="5,1" Margin="0" FontSize="11" ToolTip="删除选中的保存连接" />
                         </DockPanel>
-                        <Label Content="数据库类型" />
-                        <ComboBox ItemsSource="{Binding DatabaseOptions}" SelectedValuePath="Kind" SelectedValue="{Binding SelectedDatabaseKind}"
-                                  DisplayMemberPath="DisplayName" />
-
-                        <StackPanel Visibility="{Binding IsSqlite, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <Label Content="数据库文件" />
-                            <DockPanel Margin="0,3,0,8">
-                                <Button Content="浏览..." DockPanel.Dock="Right" Click="BrowseDatabase_OnClick" Margin="6,0,0,0" Padding="9,5" />
-                                <TextBox Text="{Binding Database, UpdateSourceTrigger=PropertyChanged}" Margin="0" />
-                            </DockPanel>
-                        </StackPanel>
-
-                        <StackPanel Visibility="{Binding IsNetworkDatabase, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <Label Content="{Binding ServerLabel}" />
-                            <TextBox Text="{Binding Server, UpdateSourceTrigger=PropertyChanged}" />
-                            <Label Content="端口" />
-                            <TextBox Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" />
-                            <Label Content="{Binding DatabaseLabel}" />
-                            <TextBox Text="{Binding Database, UpdateSourceTrigger=PropertyChanged}" />
-                            <CheckBox Content="使用 Windows 身份验证" IsChecked="{Binding UseWindowsAuthentication}"
-                                      Visibility="{Binding IsSqlServer, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,0,0,8" />
-                            <StackPanel IsEnabled="{Binding UseSqlAuthentication}">
-                                <Label Content="用户名" />
-                                <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
-                                <Label Content="密码" />
-                                <PasswordBox x:Name="PasswordInput" PasswordChanged="PasswordInput_OnPasswordChanged"
-                                             Margin="0,3,0,8" Padding="8,6" />
-                            </StackPanel>
-                            <CheckBox Content="信任服务器证书" IsChecked="{Binding TrustServerCertificate}"
-                                      Visibility="{Binding IsSqlServer, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,0,0,10" />
-                        </StackPanel>
-
-                        <WrapPanel Margin="0,4,0,8">
-                            <Button Content="打开连接" Command="{Binding ConnectCommand}" Background="{StaticResource PrimaryActionBrush}" Foreground="{StaticResource OnColorBrush}" BorderBrush="{StaticResource PrimaryActionBrush}" />
-                            <Button Content="断开" Command="{Binding DisconnectCommand}" />
-                        </WrapPanel>
-                        <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,2,0,10" />
-                        <Separator Background="{StaticResource SeparatorBrush}" />
-                        <DockPanel Margin="0,9,0,5">
-                            <TextBlock Text="对象浏览器" FontWeight="SemiBold" FontSize="14" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
-                            <Button Content="刷新" Command="{Binding RefreshTablesCommand}" DockPanel.Dock="Right" Padding="8,4" Margin="0" />
-                        </DockPanel>
-                    </StackPanel>
-
-                    <TreeView Grid.Row="1" ItemsSource="{Binding Tables}" SelectedItemChanged="ObjectTree_OnSelectedItemChanged"
-                              BorderThickness="0" Background="{StaticResource SurfaceBrush}" Margin="8,0,8,8">
+                    </Border>
+                    <TreeView x:Name="SavedConnectionsTree" Grid.Row="1" ItemsSource="{Binding SavedConnections}"
+                              SelectedItemChanged="SavedConnectionsTree_OnSelectedItemChanged"
+                              MouseDoubleClick="SavedConnectionsTree_OnMouseDoubleClick"
+                              BorderThickness="0" Background="{StaticResource SurfaceBrush}" ToolTip="双击服务器连接查看数据库；单击数据库切换当前查询库。密码不会保存，连接时需要重新输入。">
                         <TreeView.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding DisplayName}" Padding="4,3" />
-                            </DataTemplate>
+                            <HierarchicalDataTemplate ItemsSource="{Binding Databases}">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,4,0">
+                                    <Border x:Name="ConnectionIcon" Width="14" Height="14" CornerRadius="3" Background="#666666" Margin="0,0,6,0">
+                                        <TextBlock x:Name="ConnectionGlyph" Text="D" Foreground="White" FontSize="8" FontWeight="Bold"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Text="{Binding DisplayName}" Foreground="{StaticResource PrimaryTextBrush}"
+                                               FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <HierarchicalDataTemplate.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,4,0">
+                                            <TextBlock Text="DB" Foreground="{StaticResource MutedTextBrush}" FontSize="8" FontWeight="Bold"
+                                                       Width="14" TextAlignment="Center" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                            <TextBlock Text="{Binding}" Foreground="{StaticResource PrimaryTextBrush}"
+                                                       FontSize="12" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </HierarchicalDataTemplate.ItemTemplate>
+                                <HierarchicalDataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Kind}" Value="{x:Static models:DatabaseKind.Sqlite}">
+                                        <Setter TargetName="ConnectionIcon" Property="Background" Value="#6F6F6F" />
+                                        <Setter TargetName="ConnectionGlyph" Property="Text" Value="d" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="{x:Static models:DatabaseKind.SqlServer}">
+                                        <Setter TargetName="ConnectionIcon" Property="Background" Value="#7A7A7A" />
+                                        <Setter TargetName="ConnectionGlyph" Property="Text" Value="S" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="{x:Static models:DatabaseKind.MySql}">
+                                        <Setter TargetName="ConnectionIcon" Property="Background" Value="#5A6B7C" />
+                                        <Setter TargetName="ConnectionGlyph" Property="Text" Value="M" />
+                                    </DataTrigger>
+                                </HierarchicalDataTemplate.Triggers>
+                            </HierarchicalDataTemplate>
                         </TreeView.ItemTemplate>
                     </TreeView>
                 </Grid>
             </Border>
 
-            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="{StaticResource SplitterBrush}" />
-
-            <Grid Grid.Column="2" Margin="8,0,0,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="38" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <DockPanel Grid.Row="0">
-                    <TextBlock Text="查询" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" Margin="10,0" />
-                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-                        <Button Content="预览表" Command="{Binding PreviewTableCommand}" Padding="10,5" />
-                        <Button Content="导出执行计划" Click="ExportExecutionPlan_OnClick" IsEnabled="{Binding CanExportExecutionPlan}"
-                                ToolTip="分析并导出当前 SQL 的执行计划，不会执行该 SQL。" Padding="10,5" />
-                        <Button Content="执行 SQL" Command="{Binding ExecuteSqlCommand}" Background="{StaticResource AccentBrush}" Foreground="{StaticResource OnColorBrush}" BorderBrush="{StaticResource AccentBrush}" Padding="14,5" />
-                    </StackPanel>
-                </DockPanel>
-
-                <TabControl Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource SurfaceBorderBrush}">
-                    <TabItem Header="查询 1">
-                        <Grid>
+            <TabControl x:Name="WorkspaceTabs" Grid.Column="1" Background="{StaticResource SurfaceBrush}"
+                        BorderThickness="0" SelectedIndex="0">
+                <TabItem Header="对象">
+                    <Grid Background="{StaticResource SurfaceBrush}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="30" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Background="{StaticResource NavToolbarBrush}" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+                            <StackPanel Orientation="Horizontal" Margin="8,0" VerticalAlignment="Center">
+                                <Button Content="打开表" Command="{Binding PreviewTableCommand}" Style="{StaticResource WorkspaceToolbarButtonStyle}" />
+                                <Button Content="刷新" Command="{Binding RefreshTablesCommand}" Style="{StaticResource WorkspaceToolbarButtonStyle}" />
+                                <Separator Margin="4,5" />
+                                <Button Content="查询" Click="ShowQueryTab_OnClick" Style="{StaticResource WorkspaceToolbarButtonStyle}" />
+                            </StackPanel>
+                        </Border>
+                        <DataGrid x:Name="TablesGrid" Grid.Row="1" ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedTable}"
+                                  MouseDoubleClick="TablesGrid_OnMouseDoubleClick" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                  Background="{StaticResource SurfaceBrush}" BorderThickness="0" RowHeight="26">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="2*" />
+                                <DataGridTextColumn Header="架构" Binding="{Binding SchemaName}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+                <TabItem Header="查询 1">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="36" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <DockPanel Grid.Row="0" Background="{StaticResource NavToolbarBrush}" LastChildFill="False">
+                            <TextBlock Text="查询 1" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="10,0" />
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                                <Button Content="导出执行计划" Click="ExportExecutionPlan_OnClick" IsEnabled="{Binding CanExportExecutionPlan}"
+                                        ToolTip="分析并导出当前 SQL 的执行计划，不会执行该 SQL。" Padding="10,5" />
+                                <Button Content="执行 SQL" Command="{Binding ExecuteSqlCommand}" Background="{StaticResource PrimaryActionBrush}"
+                                        Foreground="{StaticResource OnColorBrush}" BorderBrush="{StaticResource PrimaryActionBrush}" Padding="14,5" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid Grid.Row="1">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="3*" MinHeight="160" />
                                 <RowDefinition Height="6" />
                                 <RowDefinition Height="2*" MinHeight="150" />
-                                <RowDefinition Height="26" />
                             </Grid.RowDefinitions>
                             <TextBox x:Name="SqlEditor" Grid.Row="0" Text="{Binding SqlText, UpdateSourceTrigger=PropertyChanged}"
                                      TextChanged="SqlEditor_OnTextChanged" PreviewKeyDown="SqlEditor_OnPreviewKeyDown"
@@ -171,17 +298,14 @@
                                              BorderThickness="0" Background="{StaticResource SurfaceBrush}" />
                                 </TabItem>
                             </TabControl>
-                            <Border Grid.Row="3" Background="{StaticResource StatusBackgroundBrush}" BorderBrush="{StaticResource SeparatorBrush}" BorderThickness="0,1,0,0">
-                                <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center" Margin="10,0" />
-                            </Border>
                         </Grid>
-                    </TabItem>
-                </TabControl>
-            </Grid>
+                    </Grid>
+                </TabItem>
+            </TabControl>
         </Grid>
 
-        <Border Grid.Row="2" Background="{StaticResource FooterBackgroundBrush}" Padding="12,0">
-            <TextBlock Text="SQLite  |  SQL Server  |  MySQL" Foreground="{StaticResource SecondaryTextBrush}" FontSize="11" VerticalAlignment="Center" />
+        <Border Grid.Row="4" Background="{StaticResource FooterBackgroundBrush}" BorderBrush="{StaticResource SurfaceBorderBrush}" BorderThickness="0,1,0,0" Padding="10,0">
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource MutedTextBrush}" FontSize="11" VerticalAlignment="Center" />
         </Border>
     </Grid>
 </Window>

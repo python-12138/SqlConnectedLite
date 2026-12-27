@@ -56,6 +56,33 @@ public sealed class SqlServerDatabaseService : IDatabaseService
         return tables;
     }
 
+    public async Task<IReadOnlyList<string>> GetDatabasesAsync(CancellationToken cancellationToken = default)
+    {
+        var connection = GetOpenConnection();
+        const string sql = "SELECT name FROM sys.databases WHERE state_desc = 'ONLINE' ORDER BY name;";
+        await using var command = new SqlCommand(sql, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var databases = new List<string>();
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            databases.Add(reader.GetString(0));
+        }
+
+        return databases;
+    }
+
+    public Task SelectDatabaseAsync(string database, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(database))
+        {
+            throw new ArgumentException("数据库名称不能为空。", nameof(database));
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        GetOpenConnection().ChangeDatabase(database);
+        return Task.CompletedTask;
+    }
+
     public async Task<QueryResult> ExecuteSqlAsync(string sql, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(sql))

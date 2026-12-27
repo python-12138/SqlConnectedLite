@@ -50,6 +50,30 @@ public sealed class MySqlDatabaseService : IDatabaseService
         return tables;
     }
 
+    public async Task<IReadOnlyList<string>> GetDatabasesAsync(CancellationToken cancellationToken = default)
+    {
+        var connection = GetOpenConnection();
+        await using var command = new MySqlCommand("SHOW DATABASES;", connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var databases = new List<string>();
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            databases.Add(reader.GetString(0));
+        }
+
+        return databases;
+    }
+
+    public async Task SelectDatabaseAsync(string database, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(database))
+        {
+            throw new ArgumentException("数据库名称不能为空。", nameof(database));
+        }
+
+        await GetOpenConnection().ChangeDatabaseAsync(database, cancellationToken);
+    }
+
     public async Task<QueryResult> ExecuteSqlAsync(string sql, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(sql))
@@ -112,11 +136,6 @@ public sealed class MySqlDatabaseService : IDatabaseService
         if (string.IsNullOrWhiteSpace(profile.Server))
         {
             throw new ArgumentException("服务器名称不能为空。", nameof(profile));
-        }
-
-        if (string.IsNullOrWhiteSpace(profile.Database))
-        {
-            throw new ArgumentException("请填写 MySQL 数据库名称。", nameof(profile));
         }
 
         var builder = new MySqlConnectionStringBuilder

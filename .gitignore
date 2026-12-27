@@ -1,0 +1,13 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+
+# .NET build output
+**/bin/
+**/obj/
+TestResults/
+
+# Local tooling and temporary files
+*.userosscache
+*.sln.docstates

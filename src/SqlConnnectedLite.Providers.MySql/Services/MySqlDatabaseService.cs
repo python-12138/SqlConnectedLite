@@ -1,0 +1,115 @@
+using System.Data;
+using MySqlConnector;
+using SqlConnnectedLite.Models;
+
+namespace SqlConnnectedLite.Services;
+
+public sealed class MySqlDatabaseService : IDatabaseService
+{
+    private MySqlConnection? _connection;
+
+    public async Task TestConnectionAsync(ConnectionProfile profile, CancellationToken cancellationToken = default)
+    {
+        await using var connection = new MySqlConnection(CreateConnectionString(profile));
+        await connection.OpenAsync(cancellationToken);
+    }
+
+    public async Task ConnectAsync(ConnectionProfile profile, CancellationToken cancellationToken = default)
+    {
+        var connection = new MySqlConnection(CreateConnectionString(profile));
+        try
+        {
+            await connection.OpenAsync(cancellationToken);
+        }
+        catch
+        {
+            await connection.DisposeAsync();
+            throw;
+        }
+
+        var previousConnection = _connection;
+        _connection = connection;
+        if (previousConnection is not null)
+        {
+            await previousConnection.DisposeAsync();
+        }
+    }
+
+    public async Task<IReadOnlyList<DatabaseTable>> GetTablesAsync(CancellationToken cancellationToken = default)
+    {
+        var connection = GetOpenConnection();
+        const string sql = "SELECT TABLE_SCHEMA, TABLE_NAME FROM information_schema.tables WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME;";
+        await using var command = new MySqlCommand(sql, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var tables = new List<DatabaseTable>();
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            tables.Add(new DatabaseTable(reader.GetString(0), reader.GetString(1)));
+        }
+
+        return tables;
+    }
+
+    public async Task<QueryResult> ExecuteSqlAsync(string sql, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(sql))
+        {
+            throw new ArgumentException("SQL 语句不能为空。", nameof(sql));
+        }
+
+        var connection = GetOpenConnection();
+        await using var command = new MySqlCommand(sql, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var hasResultSet = reader.FieldCount > 0;
+        var data = new DataTable();
+        if (hasResultSet)
+        {
+            data.Load(reader);
+        }
+
+        return new QueryResult(data, reader.RecordsAffected, hasResultSet);
+    }
+
+    public void Disconnect()
+    {
+        _connection?.Dispose();
+        _connection = null;
+    }
+
+    public void Dispose() => Disconnect();
+
+    private MySqlConnection GetOpenConnection()
+    {
+        if (_connection is null || _connection.State != ConnectionState.Open)
+        {
+            throw new InvalidOperationException("请先连接到 MySQL 数据库。");
+        }
+
+        return _connection;
+    }
+
+    private static string CreateConnectionString(ConnectionProfile profile)
+    {
+        if (string.IsNullOrWhiteSpace(profile.Server))
+        {
+            throw new ArgumentException("服务器名称不能为空。", nameof(profile));
+        }
+
+        if (string.IsNullOrWhiteSpace(profile.Database))
+        {
+            throw new ArgumentException("请填写 MySQL 数据库名称。", nameof(profile));
+        }
+
+        var builder = new MySqlConnectionStringBuilder
+        {
+            Server = profile.Server.Trim(),
+            Port = checked((uint)profile.Port),
+            Database = profile.Database.Trim(),
+            UserID = profile.Username,
+            Password = profile.Password,
+            SslMode = MySqlSslMode.Preferred,
+            ConnectionTimeout = 15
+        };
+        return builder.ConnectionString;
+    }
+}

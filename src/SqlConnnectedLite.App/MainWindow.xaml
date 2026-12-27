@@ -1,0 +1,186 @@
+﻿<Window x:Class="SqlConnnectedLite.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SQL Connected Lite" Height="900" Width="1480"
+        MinHeight="700" MinWidth="1120"
+        Background="#F3F5F8" WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,7" />
+            <Setter Property="Margin" Value="0,0,7,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderBrush" Value="#D6DCE5" />
+            <Setter Property="Background" Value="White" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Margin" Value="0,3,0,8" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="BorderBrush" Value="#D6DCE5" />
+        </Style>
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="#526174" />
+            <Setter Property="Padding" Value="0,3,0,0" />
+        </Style>
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#F2F5F9" />
+            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="52" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#17324D">
+            <DockPanel Margin="16,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
+                    <Border Width="28" Height="28" CornerRadius="5" Background="#43A77A" Margin="0,0,10,0">
+                        <TextBlock Text="DB" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="SQL Connected Lite" Foreground="White" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Right">
+                    <TextBlock Text="{Binding ConnectionStatus}" Foreground="#D7E2EC" VerticalAlignment="Center" Margin="0,0,14,0" />
+                    <Button Content="测试连接" Command="{Binding TestConnectionCommand}" />
+                    <Button Content="连接" Command="{Binding ConnectCommand}" Background="#43A77A" Foreground="White" BorderBrush="#43A77A" />
+                    <Button Content="断开" Command="{Binding DisconnectCommand}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" MinWidth="280" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="White" BorderBrush="#DCE2EA" BorderThickness="1" CornerRadius="4">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Margin="14,12,14,4">
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="连接管理器" FontWeight="SemiBold" FontSize="15" Foreground="#24364B" VerticalAlignment="Center" />
+                            <Button Content="新建连接" Command="{Binding NewConnectionCommand}" Click="NewConnection_OnClick" DockPanel.Dock="Right" Padding="8,4" Margin="0" />
+                        </DockPanel>
+                        <Label Content="数据库类型" />
+                        <ComboBox ItemsSource="{Binding DatabaseOptions}" SelectedValuePath="Kind" SelectedValue="{Binding SelectedDatabaseKind}"
+                                  DisplayMemberPath="DisplayName" Margin="0,3,0,8" Padding="7,5" />
+
+                        <StackPanel Visibility="{Binding IsSqlite, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Label Content="数据库文件" />
+                            <DockPanel Margin="0,3,0,8">
+                                <Button Content="浏览..." DockPanel.Dock="Right" Click="BrowseDatabase_OnClick" Margin="6,0,0,0" Padding="9,5" />
+                                <TextBox Text="{Binding Database, UpdateSourceTrigger=PropertyChanged}" Margin="0" />
+                            </DockPanel>
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding IsNetworkDatabase, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Label Content="{Binding ServerLabel}" />
+                            <TextBox Text="{Binding Server, UpdateSourceTrigger=PropertyChanged}" />
+                            <Label Content="端口" />
+                            <TextBox Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" />
+                            <Label Content="{Binding DatabaseLabel}" />
+                            <TextBox Text="{Binding Database, UpdateSourceTrigger=PropertyChanged}" />
+                            <CheckBox Content="使用 Windows 身份验证" IsChecked="{Binding UseWindowsAuthentication}"
+                                      Visibility="{Binding IsSqlServer, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,0,0,8" />
+                            <StackPanel IsEnabled="{Binding UseSqlAuthentication}">
+                                <Label Content="用户名" />
+                                <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
+                                <Label Content="密码" />
+                                <PasswordBox x:Name="PasswordInput" PasswordChanged="PasswordInput_OnPasswordChanged"
+                                             Margin="0,3,0,8" Padding="8,6" />
+                            </StackPanel>
+                            <CheckBox Content="信任服务器证书" IsChecked="{Binding TrustServerCertificate}"
+                                      Visibility="{Binding IsSqlServer, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,0,0,10" />
+                        </StackPanel>
+
+                        <WrapPanel Margin="0,4,0,8">
+                            <Button Content="打开连接" Command="{Binding ConnectCommand}" Background="#2678B8" Foreground="White" BorderBrush="#2678B8" />
+                            <Button Content="断开" Command="{Binding DisconnectCommand}" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding StatusMessage}" Foreground="#64748B" TextWrapping="Wrap" Margin="0,2,0,10" />
+                        <Separator />
+                        <DockPanel Margin="0,9,0,5">
+                            <TextBlock Text="对象浏览器" FontWeight="SemiBold" FontSize="14" Foreground="#24364B" VerticalAlignment="Center" />
+                            <Button Content="刷新" Command="{Binding RefreshTablesCommand}" DockPanel.Dock="Right" Padding="8,4" Margin="0" />
+                        </DockPanel>
+                    </StackPanel>
+
+                    <TreeView Grid.Row="1" ItemsSource="{Binding Tables}" SelectedItemChanged="ObjectTree_OnSelectedItemChanged"
+                              BorderThickness="0" Background="White" Margin="8,0,8,8">
+                        <TreeView.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding DisplayName}" Padding="4,3" />
+                            </DataTemplate>
+                        </TreeView.ItemTemplate>
+                    </TreeView>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="#E1E6ED" />
+
+            <Grid Grid.Column="2" Margin="8,0,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="38" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <DockPanel Grid.Row="0">
+                    <TextBlock Text="查询" FontWeight="SemiBold" Foreground="#24364B" VerticalAlignment="Center" Margin="10,0" />
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <Button Content="预览表" Command="{Binding PreviewTableCommand}" Padding="10,5" />
+                        <Button Content="执行 SQL" Command="{Binding ExecuteSqlCommand}" Background="#43A77A" Foreground="White" BorderBrush="#43A77A" Padding="14,5" />
+                    </StackPanel>
+                </DockPanel>
+
+                <TabControl Grid.Row="1" Background="White" BorderBrush="#DCE2EA">
+                    <TabItem Header="查询 1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="3*" MinHeight="160" />
+                                <RowDefinition Height="6" />
+                                <RowDefinition Height="2*" MinHeight="150" />
+                                <RowDefinition Height="26" />
+                            </Grid.RowDefinitions>
+                            <TextBox Grid.Row="0" Text="{Binding SqlText, UpdateSourceTrigger=PropertyChanged}"
+                                     FontFamily="Consolas" FontSize="14" AcceptsReturn="True" AcceptsTab="True"
+                                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                     TextWrapping="NoWrap" Margin="0" Padding="14,12" VerticalContentAlignment="Top"
+                                     BorderThickness="0" />
+                            <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" Background="#E1E6ED" />
+                            <TabControl Grid.Row="2" Margin="0" BorderThickness="0">
+                                <TabItem Header="结果">
+                                    <DataGrid ItemsSource="{Binding Result.DefaultView}" AutoGenerateColumns="True"
+                                              IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column"
+                                              GridLinesVisibility="Horizontal" Background="White" BorderThickness="0"
+                                              RowHeight="28" />
+                                </TabItem>
+                                <TabItem Header="消息">
+                                    <TextBox Text="{Binding StatusMessage}" IsReadOnly="True" TextWrapping="Wrap"
+                                             BorderThickness="0" Background="White" />
+                                </TabItem>
+                            </TabControl>
+                            <Border Grid.Row="3" Background="#F5F7FA" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0">
+                                <TextBlock Text="{Binding StatusMessage}" Foreground="#64748B" VerticalAlignment="Center" Margin="10,0" />
+                            </Border>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+        </Grid>
+
+        <Border Grid.Row="2" Background="#E9EEF4" Padding="12,0">
+            <TextBlock Text="SQLite  |  SQL Server  |  MySQL" Foreground="#526174" FontSize="11" VerticalAlignment="Center" />
+        </Border>
+    </Grid>
+</Window>

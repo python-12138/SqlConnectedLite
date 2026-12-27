@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows7.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>SqlConnnectedLite</RootNamespace>
+    <AssemblyName>SqlConnnectedLite</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SqlConnnectedLite.Core\SqlConnnectedLite.Core.csproj" />
+    <ProjectReference Include="..\SqlConnnectedLite.Providers.SqlServer\SqlConnnectedLite.Providers.SqlServer.csproj" />
+    <ProjectReference Include="..\SqlConnnectedLite.Providers.Sqlite\SqlConnnectedLite.Providers.Sqlite.csproj" />
+    <ProjectReference Include="..\SqlConnnectedLite.Providers.MySql\SqlConnnectedLite.Providers.MySql.csproj" />
+  </ItemGroup>
+</Project>

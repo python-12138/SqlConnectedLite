@@ -11,5 +11,6 @@ public interface IDatabaseService : IDisposable
     Task ConnectAsync(ConnectionProfile profile, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<DatabaseTable>> GetTablesAsync(CancellationToken cancellationToken = default);
     Task<QueryResult> ExecuteSqlAsync(string sql, CancellationToken cancellationToken = default);
+    Task<string> GetExecutionPlanAsync(string sql, CancellationToken cancellationToken = default);
     void Disconnect();
 }

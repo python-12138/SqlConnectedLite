@@ -76,6 +76,43 @@ public sealed class SqlServerDatabaseService : IDatabaseService
         return new QueryResult(data, reader.RecordsAffected, hasResultSet);
     }
 
+    public async Task<string> GetExecutionPlanAsync(string sql, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(sql))
+        {
+            throw new ArgumentException("SQL 语句不能为空。", nameof(sql));
+        }
+
+        var connection = GetOpenConnection();
+        await using var command = new SqlCommand("SET SHOWPLAN_XML ON;", connection);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+        try
+        {
+            command.CommandText = sql;
+            var plans = new List<string>();
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                if (!reader.IsDBNull(0))
+                {
+                    plans.Add(reader.GetString(0));
+                }
+            }
+
+            if (plans.Count == 0)
+            {
+                throw new InvalidOperationException("SQL Server 未返回执行计划。");
+            }
+
+            return string.Join(Environment.NewLine, plans);
+        }
+        finally
+        {
+            command.CommandText = "SET SHOWPLAN_XML OFF;";
+            await command.ExecuteNonQueryAsync(CancellationToken.None);
+        }
+    }
+
     public void Disconnect()
     {
         _connection?.Dispose();

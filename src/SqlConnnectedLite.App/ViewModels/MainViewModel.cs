@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Data;
+using System.IO;
 using System.Runtime.CompilerServices;
 using SqlConnnectedLite.Models;
 using SqlConnnectedLite.Services;
@@ -125,6 +126,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public string StatusMessage { get => _statusMessage; private set => SetProperty(ref _statusMessage, value); }
     public string SqlText { get => _sqlText; set => SetProperty(ref _sqlText, value); }
     public DataTable Result { get => _result; private set => SetProperty(ref _result, value); }
+    public bool CanExportExecutionPlan => IsConnected && !IsBusy;
+
     public bool IsConnected
     {
         get => _isConnected;
@@ -132,6 +135,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             if (SetProperty(ref _isConnected, value))
             {
+                OnPropertyChanged(nameof(CanExportExecutionPlan));
                 RefreshCommands();
             }
         }
@@ -144,6 +148,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             if (SetProperty(ref _isBusy, value))
             {
+                OnPropertyChanged(nameof(CanExportExecutionPlan));
                 RefreshCommands();
             }
         }
@@ -233,6 +238,28 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 : queryResult.RowsAffected >= 0
                     ? $"执行完成，影响 {queryResult.RowsAffected} 行。"
                     : "执行完成。";
+        });
+    }
+
+    public async Task ExportExecutionPlanAsync(string filePath)
+    {
+        if (!IsConnected)
+        {
+            StatusMessage = "请先连接数据库，再导出执行计划。";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(SqlText))
+        {
+            StatusMessage = "请输入要分析的 SQL 语句。";
+            return;
+        }
+
+        await RunBusyAsync(async () =>
+        {
+            var plan = await _databaseService.GetExecutionPlanAsync(SqlText);
+            await File.WriteAllTextAsync(filePath, plan);
+            StatusMessage = $"执行计划已导出：{filePath}";
         });
     }
 

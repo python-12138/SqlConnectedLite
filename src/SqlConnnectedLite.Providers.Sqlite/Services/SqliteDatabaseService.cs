@@ -1,4 +1,5 @@
 using System.Data;
+using System.Text;
 using Microsoft.Data.Sqlite;
 using SqlConnnectedLite.Models;
 
@@ -68,6 +69,35 @@ public sealed class SqliteDatabaseService : IDatabaseService
         }
 
         return new QueryResult(data, reader.RecordsAffected, hasResultSet);
+    }
+
+    public async Task<string> GetExecutionPlanAsync(string sql, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(sql))
+        {
+            throw new ArgumentException("SQL 语句不能为空。", nameof(sql));
+        }
+
+        var connection = GetOpenConnection();
+        await using var command = new SqliteCommand($"EXPLAIN QUERY PLAN {sql.Trim().TrimEnd(';')}", connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var plan = new StringBuilder("id\tparent\tdetail");
+        var hasPlan = false;
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            plan.AppendLine()
+                .Append(reader.GetValue(0)).Append('\t')
+                .Append(reader.GetValue(1)).Append('\t')
+                .Append(reader.GetValue(3));
+            hasPlan = true;
+        }
+
+        if (!hasPlan)
+        {
+            throw new InvalidOperationException("SQLite 未返回执行计划。");
+        }
+
+        return plan.ToString();
     }
 
     public void Disconnect()

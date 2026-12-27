@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F3F5F8" />
+    <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="#17324D" />
+    <SolidColorBrush x:Key="HeaderTextBrush" Color="#D7E2EC" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#43A77A" />
+    <SolidColorBrush x:Key="PrimaryActionBrush" Color="#2678B8" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SurfaceBorderBrush" Color="#DCE2EA" />
+    <SolidColorBrush x:Key="ControlBorderBrush" Color="#D6DCE5" />
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#24364B" />
+    <SolidColorBrush x:Key="GridHeaderTextBrush" Color="#334155" />
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#526174" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#64748B" />
+    <SolidColorBrush x:Key="TableHeaderBrush" Color="#F2F5F9" />
+    <SolidColorBrush x:Key="FooterBackgroundBrush" Color="#E9EEF4" />
+    <SolidColorBrush x:Key="StatusBackgroundBrush" Color="#F5F7FA" />
+    <SolidColorBrush x:Key="SeparatorBrush" Color="#E2E8F0" />
+    <SolidColorBrush x:Key="SplitterBrush" Color="#E1E6ED" />
+    <SolidColorBrush x:Key="PopupBorderBrush" Color="#CBD5E1" />
+    <SolidColorBrush x:Key="OnColorBrush" Color="#FFFFFF" />
+</ResourceDictionary>

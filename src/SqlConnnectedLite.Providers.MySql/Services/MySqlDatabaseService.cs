@@ -70,6 +70,25 @@ public sealed class MySqlDatabaseService : IDatabaseService
         return new QueryResult(data, reader.RecordsAffected, hasResultSet);
     }
 
+    public async Task<string> GetExecutionPlanAsync(string sql, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(sql))
+        {
+            throw new ArgumentException("SQL 语句不能为空。", nameof(sql));
+        }
+
+        var connection = GetOpenConnection();
+        var explainSql = $"EXPLAIN FORMAT=JSON {sql.Trim().TrimEnd(';')}";
+        await using var command = new MySqlCommand(explainSql, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken) || reader.IsDBNull(0))
+        {
+            throw new InvalidOperationException("MySQL 未返回执行计划。");
+        }
+
+        return reader.GetString(0);
+    }
+
     public void Disconnect()
     {
         _connection?.Dispose();
